@@ -134,6 +134,7 @@ const NAVIGATION_ITEMS: NavigationItem[] = [
     label: 'Employees',
     icon: <People />,
     path: '/employees',
+    requiredRoles: [SystemRole.BROKER_ADMIN, SystemRole.BROKER_USER, SystemRole.EMPLOYER_ADMIN, SystemRole.EMPLOYER_HR],
     children: [
       {
         id: 'employee-list',
@@ -157,6 +158,7 @@ const NAVIGATION_ITEMS: NavigationItem[] = [
     label: 'Benefit Plans',
     icon: <Assignment />,
     path: '/plans',
+    requiredRoles: [SystemRole.BROKER_ADMIN, SystemRole.BROKER_USER, SystemRole.EMPLOYER_ADMIN, SystemRole.EMPLOYER_HR],
     children: [
       {
         id: 'plan-catalog',
@@ -181,6 +183,7 @@ const NAVIGATION_ITEMS: NavigationItem[] = [
     icon: <Work />,
     path: '/enrollments',
     badge: 12,
+    requiredRoles: [SystemRole.BROKER_ADMIN, SystemRole.BROKER_USER, SystemRole.EMPLOYER_ADMIN, SystemRole.EMPLOYER_HR],
     children: [
       {
         id: 'enrollment-status',
@@ -225,20 +228,12 @@ const NAVIGATION_ITEMS: NavigationItem[] = [
     dividerAfter: true
   },
 
-  // Employee Self-Service Section
+  // Employee Self-Service Section - Simplified per PRD
   {
-    id: 'my-profile',
-    label: 'My Profile',
+    id: 'my-census',
+    label: 'Complete Census',
     icon: <Person />,
-    path: '/profile',
-    requiredRole: SystemRole.EMPLOYEE
-  },
-
-  {
-    id: 'my-benefits',
-    label: 'My Benefits',
-    icon: <Assignment />,
-    path: '/my-benefits',
+    path: '/census',
     requiredRole: SystemRole.EMPLOYEE
   },
 
@@ -287,7 +282,6 @@ export const RoleBasedNavigation: React.FC<RoleBasedNavigationProps> = ({ open, 
 
   const handleItemClick = (path: string) => {
     navigate(path);
-    onClose();
   };
 
   const handleExpandClick = (itemId: string) => {
@@ -471,9 +465,7 @@ export const RoleBasedNavigation: React.FC<RoleBasedNavigationProps> = ({ open, 
 
       {/* Sidebar */}
       <Drawer
-        variant="temporary"
-        open={open}
-        onClose={onClose}
+        variant="permanent"
         sx={{
           width: DRAWER_WIDTH,
           flexShrink: 0,
@@ -481,6 +473,9 @@ export const RoleBasedNavigation: React.FC<RoleBasedNavigationProps> = ({ open, 
             width: DRAWER_WIDTH,
             boxSizing: 'border-box',
             mt: 8, // Account for AppBar height
+            position: 'fixed',
+            height: 'calc(100vh - 64px)',
+            overflow: 'auto'
           },
         }}
       >

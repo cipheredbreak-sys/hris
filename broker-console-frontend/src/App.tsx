@@ -8,6 +8,10 @@ import { SignupForm } from './components/auth/SignupForm';
 import { ProtectedRoute } from './components/rbac/ProtectedRoute';
 import { RoleBasedNavigation } from './components/navigation/RoleBasedNavigation';
 import { RoleBasedDashboard } from './components/dashboards/RoleBasedDashboard';
+import { EmployeeView } from './components/employees/EmployeeView';
+import { EmployeeProfile } from './components/employees/EmployeeProfile';
+import { EmployeeCensusForm } from './components/employees/EmployeeCensusForm';
+import { PermissionResource, PermissionAction } from './types/rbac';
 
 // UKG Theme
 const theme = createTheme({
@@ -44,7 +48,6 @@ const theme = createTheme({
 // Main App Layout Component  
 const AppLayout: React.FC = () => {
   const { isAuthenticated, loading } = useAuth();
-  const [navigationOpen, setNavigationOpen] = useState(false);
 
   if (loading) {
     return (
@@ -73,8 +76,8 @@ const AppLayout: React.FC = () => {
     <RBACProvider>
       <Box sx={{ display: 'flex' }}>
         <RoleBasedNavigation 
-          open={navigationOpen} 
-          onClose={() => setNavigationOpen(false)} 
+          open={true} 
+          onClose={() => {}} 
         />
         <Box 
           component="main" 
@@ -82,7 +85,8 @@ const AppLayout: React.FC = () => {
             flexGrow: 1, 
             minHeight: '100vh',
             paddingTop: '64px', // Account for AppBar height
-            width: '100%'
+            width: `calc(100% - 280px)`, // Account for drawer width
+            marginLeft: '280px'
           }}
         >
           <Routes>
@@ -99,7 +103,7 @@ const AppLayout: React.FC = () => {
             <Route 
               path="/employers" 
               element={
-                <ProtectedRoute resource="employers" action="read">
+                <ProtectedRoute resource={PermissionResource.EMPLOYERS} action={PermissionAction.READ}>
                   <Box sx={{ p: 3 }}>
                     <h2>Employers Page - Coming Soon</h2>
                     <p>This page will show employer management functionality based on your role.</p>
@@ -111,11 +115,26 @@ const AppLayout: React.FC = () => {
             <Route 
               path="/employees" 
               element={
-                <ProtectedRoute resource="employees" action="read">
-                  <Box sx={{ p: 3 }}>
-                    <h2>Employees Page - Coming Soon</h2>
-                    <p>This page will show employee management functionality based on your role.</p>
-                  </Box>
+                <ProtectedRoute resource={PermissionResource.EMPLOYEES} action={PermissionAction.READ}>
+                  <EmployeeView />
+                </ProtectedRoute>
+              } 
+            />
+            
+            <Route 
+              path="/employees/:employeeId" 
+              element={
+                <ProtectedRoute resource={PermissionResource.EMPLOYEES} action={PermissionAction.READ}>
+                  <EmployeeProfile />
+                </ProtectedRoute>
+              } 
+            />
+            
+            <Route 
+              path="/census" 
+              element={
+                <ProtectedRoute role="employee">
+                  <EmployeeCensusForm />
                 </ProtectedRoute>
               } 
             />
@@ -123,7 +142,7 @@ const AppLayout: React.FC = () => {
             <Route 
               path="/plans" 
               element={
-                <ProtectedRoute resource="plans" action="read">
+                <ProtectedRoute resource={PermissionResource.PLANS} action={PermissionAction.READ}>
                   <Box sx={{ p: 3 }}>
                     <h2>Plans Page - Coming Soon</h2>
                     <p>This page will show benefit plans management functionality based on your role.</p>

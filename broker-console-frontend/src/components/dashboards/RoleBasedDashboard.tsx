@@ -1,4 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import AddEmployerModal from '../employers/AddEmployerModal';
+import WelcomeModal from '../employees/WelcomeModal';
+import { useAuth } from '../../contexts/AuthContext';
 import {
   Box,
   Grid,
@@ -16,7 +20,15 @@ import {
   ListItem,
   ListItemIcon,
   ListItemText,
-  ListItemSecondaryAction
+  ListItemSecondaryAction,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  FormControlLabel,
+  Checkbox,
+  FormGroup
 } from '@mui/material';
 import {
   Dashboard as DashboardIcon,
@@ -231,324 +243,768 @@ const SuperAdminDashboard: React.FC = () => {
 
 // Broker Dashboard
 const BrokerDashboard: React.FC = () => {
-  return (
-    <Box>
-      <Typography variant="h4" gutterBottom>
-        Broker Console
-      </Typography>
-      
-      <Alert severity="info" sx={{ mb: 3 }}>
-        <strong>Enrollment Period Active:</strong> Q1 2024 enrollments are currently open. 
-        12 employers have pending submissions.
-      </Alert>
+  const navigate = useNavigate();
+  const [isAddEmployerModalOpen, setIsAddEmployerModalOpen] = useState(false);
+  const [editingEmployer, setEditingEmployer] = useState(null);
+  const [employers, setEmployers] = useState([
+    { id: 'emp-1', name: 'TechCorp Inc.', email: 'contact@techcorp.com', employeeSize: '51-100', contributionPercentage: '80', insuranceTypes: ['medical', 'dental'], status: 'Active', createdAt: '2024-01-15' },
+    { id: 'emp-2', name: 'StartupXYZ', email: 'hr@startupxyz.com', employeeSize: '11-50', contributionPercentage: '75', insuranceTypes: ['medical', 'vision'], status: 'Active', createdAt: '2024-02-01' }
+  ]);
 
+  const handleAddNewEmployer = () => {
+    setIsAddEmployerModalOpen(true);
+  };
+
+  const handleEmployerAdded = (newEmployer: any) => {
+    setEmployers(prev => [...prev, newEmployer]);
+  };
+
+  const handleEditEmployer = (employer: any) => {
+    setEditingEmployer(employer);
+    setIsAddEmployerModalOpen(true);
+  };
+
+  const handleEmployerUpdated = (updatedEmployer: any) => {
+    setEmployers(prev => prev.map(emp => 
+      emp.id === updatedEmployer.id ? updatedEmployer : emp
+    ));
+    setEditingEmployer(null);
+  };
+
+  const handleModalClose = () => {
+    setIsAddEmployerModalOpen(false);
+    setEditingEmployer(null);
+  };
+
+  const handleGenerateReports = () => {
+    navigate('/reports');
+  };
+
+  const handleSendNotifications = () => {
+    // For now, show an alert. Later this could open a modal or navigate to notifications page
+    alert('Send Notifications feature coming soon! This will allow you to send enrollment reminders, updates, and announcements to employers and employees.');
+  };
+
+  const handleQuickAction = () => {
+    navigate('/employers');
+  };
+
+  return (
+    <Box sx={{ p: 3, bgcolor: '#f8f9fa', minHeight: 'calc(100vh - 64px)' }}>
+      {/* Header */}
+      <Box sx={{ mb: 4 }}>
+        <Typography variant="h4" sx={{ fontWeight: 600, color: '#2c3e50', mb: 0.5 }}>
+          Dashboard
+        </Typography>
+        <Typography variant="body1" sx={{ color: '#6c757d' }}>
+          Welcome back! Here's what's happening with your benefits today.
+        </Typography>
+      </Box>
+
+      {/* Stats Cards */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} sm={6} md={3}>
-          <DashboardCard
-            title="Active Employers"
-            value={23}
-            subtitle="Under management"
-            icon={<Business />}
-            color="primary"
-            action={{ label: "View All", onClick: () => console.log('Navigate to employers') }}
-          />
+        <Grid item xs={12} md={3}>
+          <Card sx={{ 
+            p: 3, 
+            bgcolor: 'white',
+            borderRadius: 2,
+            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+            border: '1px solid #e9ecef'
+          }}>
+            <Typography variant="h3" sx={{ color: '#17a2b8', fontWeight: 700, mb: 1 }}>
+              {employers.length}
+            </Typography>
+            <Typography variant="body2" sx={{ color: '#6c757d', fontWeight: 500 }}>
+              Active Employers
+            </Typography>
+          </Card>
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <DashboardCard
-            title="Total Employees"
-            value={1847}
-            subtitle="Across all employers"
-            icon={<People />}
-            color="secondary"
-            trend={{ value: 5, isPositive: true }}
-          />
+        <Grid item xs={12} md={3}>
+          <Card sx={{ 
+            p: 3, 
+            bgcolor: 'white',
+            borderRadius: 2,
+            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+            border: '1px solid #e9ecef'
+          }}>
+            <Typography variant="h3" sx={{ color: '#28a745', fontWeight: 700, mb: 1 }}>
+              348
+            </Typography>
+            <Typography variant="body2" sx={{ color: '#6c757d', fontWeight: 500 }}>
+              Total Employees
+            </Typography>
+          </Card>
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <DashboardCard
-            title="Enrollment Progress"
-            value="73%"
-            subtitle="Current period completion"
-            icon={<Assignment />}
-            color="warning"
-          />
+        <Grid item xs={12} md={3}>
+          <Card sx={{ 
+            p: 3, 
+            bgcolor: 'white',
+            borderRadius: 2,
+            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+            border: '1px solid #e9ecef'
+          }}>
+            <Typography variant="h3" sx={{ color: '#ffc107', fontWeight: 700, mb: 1 }}>
+              $2.4M
+            </Typography>
+            <Typography variant="body2" sx={{ color: '#6c757d', fontWeight: 500 }}>
+              Annual Premiums
+            </Typography>
+          </Card>
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <DashboardCard
-            title="Pending Exports"
-            value={5}
-            subtitle="Ready for carrier submission"
-            icon={<FileDownload />}
-            color="error"
-            action={{ label: "Process", onClick: () => console.log('Navigate to exports') }}
-          />
+        <Grid item xs={12} md={3}>
+          <Card sx={{ 
+            p: 3, 
+            bgcolor: 'white',
+            borderRadius: 2,
+            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+            border: '1px solid #e9ecef'
+          }}>
+            <Typography variant="h3" sx={{ color: '#dc3545', fontWeight: 700, mb: 1 }}>
+              24
+            </Typography>
+            <Typography variant="body2" sx={{ color: '#6c757d', fontWeight: 500 }}>
+              Pending Actions
+            </Typography>
+          </Card>
         </Grid>
       </Grid>
 
+      {/* Main Content */}
       <Grid container spacing={3}>
         <Grid item xs={12} md={8}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Enrollment Status by Employer
-              </Typography>
-              <Box sx={{ mb: 2 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                  <Typography variant="body2">TechCorp Inc.</Typography>
-                  <Typography variant="body2">45/50 employees</Typography>
-                </Box>
-                <LinearProgress variant="determinate" value={90} sx={{ mb: 2 }} />
-                
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                  <Typography variant="body2">Metro Manufacturing</Typography>
-                  <Typography variant="body2">28/35 employees</Typography>
-                </Box>
-                <LinearProgress variant="determinate" value={80} sx={{ mb: 2 }} />
-                
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                  <Typography variant="body2">Green Energy Solutions</Typography>
-                  <Typography variant="body2">12/25 employees</Typography>
-                </Box>
-                <LinearProgress variant="determinate" value={48} color="warning" />
+          <Card sx={{ 
+            bgcolor: 'white',
+            borderRadius: 2,
+            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+            border: '1px solid #e9ecef'
+          }}>
+            <CardContent sx={{ p: 3 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+                <Typography variant="h6" sx={{ color: '#2c3e50', fontWeight: 600 }}>
+                  Recent Employers ({employers.length})
+                </Typography>
+                <Button 
+                  variant="contained" 
+                  size="small"
+                  onClick={handleAddNewEmployer}
+                  sx={{ 
+                    textTransform: 'none',
+                    bgcolor: '#17a2b8',
+                    '&:hover': { bgcolor: '#138a9e' },
+                    color: 'white',
+                    fontWeight: 600,
+                    borderRadius: 1.5
+                  }}
+                >
+                  Add New
+                </Button>
               </Box>
+              {employers.length === 0 ? (
+                <Box sx={{ textAlign: 'center', py: 6, color: '#6c757d' }}>
+                  <Typography variant="body1" sx={{ mb: 2 }}>
+                    No employers added yet
+                  </Typography>
+                  <Typography variant="body2">
+                    Click "Add New" to get started
+                  </Typography>
+                </Box>
+              ) : (
+                <List sx={{ p: 0 }}>
+                  {employers.map((employer, index) => (
+                    <Box key={employer.id}>
+                      <ListItem sx={{ px: 0, py: 2 }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
+                          <Box sx={{ flex: 1 }}>
+                            <Typography variant="subtitle1" sx={{ mb: 0.5, fontWeight: 600, color: '#2c3e50' }}>
+                              {employer.name}
+                            </Typography>
+                            <Typography variant="body2" sx={{ color: '#6c757d', mb: 0.5 }}>
+                              {employer.email}
+                            </Typography>
+                            <Typography variant="caption" sx={{ color: '#6c757d' }}>
+                              {employer.employeeSize} employees • {employer.contributionPercentage}% contribution • {employer.insuranceTypes.join(', ')}
+                            </Typography>
+                          </Box>
+                          <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+                            <Button 
+                              size="small" 
+                              variant="text"
+                              onClick={() => handleEditEmployer(employer)}
+                              sx={{ 
+                                minWidth: 'auto',
+                                color: '#17a2b8',
+                                textTransform: 'none',
+                                fontWeight: 500
+                              }}
+                            >
+                              Edit
+                            </Button>
+                            <Chip 
+                              label={employer.status} 
+                              size="small" 
+                              sx={{ 
+                                bgcolor: employer.status === 'Active' ? '#d1f2eb' : '#f8d7da', 
+                                color: employer.status === 'Active' ? '#155724' : '#721c24',
+                                fontWeight: 500
+                              }} 
+                            />
+                          </Box>
+                        </Box>
+                      </ListItem>
+                      {index < employers.length - 1 && <Divider />}
+                    </Box>
+                  ))}
+                </List>
+              )}
             </CardContent>
           </Card>
         </Grid>
+        
         <Grid item xs={12} md={4}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
+          <Card sx={{ 
+            bgcolor: 'white',
+            borderRadius: 2,
+            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+            border: '1px solid #e9ecef'
+          }}>
+            <CardContent sx={{ p: 3 }}>
+              <Typography variant="h6" sx={{ color: '#2c3e50', fontWeight: 600, mb: 3 }}>
                 Recent Activity
               </Typography>
-              <List dense>
-                <ListItem>
-                  <ListItemIcon><CheckCircle color="success" sx={{ fontSize: 20 }} /></ListItemIcon>
-                  <ListItemText 
-                    primary="Export completed"
-                    secondary="Aetna Medical - TechCorp"
-                  />
+              <List sx={{ p: 0 }}>
+                <ListItem sx={{ px: 0, py: 2 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
+                    <Box>
+                      <Typography variant="body2" sx={{ fontWeight: 500, mb: 0.5, color: '#2c3e50' }}>
+                        System Login
+                      </Typography>
+                      <Typography variant="caption" sx={{ color: '#6c757d' }}>
+                        3 minutes ago
+                      </Typography>
+                    </Box>
+                    <Chip 
+                      label="login" 
+                      size="small" 
+                      sx={{ bgcolor: '#e3f2fd', color: '#1976d2', fontWeight: 500, height: 24 }} 
+                    />
+                  </Box>
                 </ListItem>
-                <ListItem>
-                  <ListItemIcon><Schedule color="warning" sx={{ fontSize: 20 }} /></ListItemIcon>
-                  <ListItemText 
-                    primary="Pending approval"
-                    secondary="New employer setup"
-                  />
+                <Divider />
+                <ListItem sx={{ px: 0, py: 2 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
+                    <Box>
+                      <Typography variant="body2" sx={{ fontWeight: 500, mb: 0.5, color: '#2c3e50' }}>
+                        Employer Added
+                      </Typography>
+                      <Typography variant="caption" sx={{ color: '#6c757d' }}>
+                        {employers.length > 0 ? `${employers[employers.length - 1].name} - 5 min ago` : 'No recent additions'}
+                      </Typography>
+                    </Box>
+                    <Chip 
+                      label="add" 
+                      size="small" 
+                      sx={{ bgcolor: '#d1f2eb', color: '#155724', fontWeight: 500, height: 24 }} 
+                    />
+                  </Box>
                 </ListItem>
-                <ListItem>
-                  <ListItemIcon><Assignment color="info" sx={{ fontSize: 20 }} /></ListItemIcon>
-                  <ListItemText 
-                    primary="Enrollment started"
-                    secondary="Metro Manufacturing"
-                  />
+                <Divider />
+                <ListItem sx={{ px: 0, py: 2 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
+                    <Box>
+                      <Typography variant="body2" sx={{ fontWeight: 500, mb: 0.5, color: '#2c3e50' }}>
+                        Report Generated
+                      </Typography>
+                      <Typography variant="caption" sx={{ color: '#6c757d' }}>
+                        12 minutes ago
+                      </Typography>
+                    </Box>
+                    <Chip 
+                      label="report" 
+                      size="small" 
+                      sx={{ bgcolor: '#fff3cd', color: '#856404', fontWeight: 500, height: 24 }} 
+                    />
+                  </Box>
                 </ListItem>
               </List>
             </CardContent>
           </Card>
         </Grid>
       </Grid>
+      
+      <AddEmployerModal 
+        open={isAddEmployerModalOpen} 
+        onClose={handleModalClose}
+        onEmployerAdded={editingEmployer ? handleEmployerUpdated : handleEmployerAdded}
+        editingEmployer={editingEmployer}
+      />
     </Box>
   );
 };
 
 // Employer Dashboard
 const EmployerDashboard: React.FC = () => {
+  const navigate = useNavigate();
+
+  const handleAddEmployee = () => {
+    navigate('/employees/new');
+  };
+
+  const handleImportEmployees = () => {
+    alert('Import Employees feature coming soon! This will allow you to bulk import employee data via CSV or Excel files.');
+  };
+
+  const handleViewReports = () => {
+    navigate('/reports');
+  };
+
+  const handleQuickAction = () => {
+    navigate('/employees');
+  };
+
   return (
-    <Box>
-      <Typography variant="h4" gutterBottom>
-        Employer Portal
-      </Typography>
+    <Box sx={{ bgcolor: '#f5f7fa', minHeight: '100vh', p: 0, m: -3 }}>
+      <Box sx={{ p: 3 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+          <Box>
+            <Typography variant="h4" sx={{ fontWeight: 400, color: '#2c3e50', mb: 0.5 }}>
+              Welcome back, Employer!
+            </Typography>
+            <Typography variant="body1" sx={{ color: '#7f8c8d' }}>
+              Here's what's happening with your benefits today.
+            </Typography>
+          </Box>
+          <Button 
+            variant="contained" 
+            onClick={handleQuickAction}
+            sx={{ 
+              bgcolor: '#17a2b8', 
+              '&:hover': { bgcolor: '#138a9e' },
+              borderRadius: '6px',
+              textTransform: 'none',
+              fontWeight: 500
+            }}
+          >
+            + Quick Action
+          </Button>
+        </Box>
 
-      <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} sm={6} md={3}>
-          <DashboardCard
-            title="Total Employees"
-            value={87}
-            subtitle="Eligible for benefits"
-            icon={<People />}
-            color="primary"
-          />
+        {/* Stats Cards */}
+        <Grid container spacing={3} sx={{ mb: 4 }}>
+          <Grid item xs={12} md={4}>
+            <Card sx={{ p: 3, textAlign: 'center', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+              <Typography variant="h2" sx={{ color: '#17a2b8', fontWeight: 400, mb: 1 }}>
+                45
+              </Typography>
+              <Typography variant="body2" sx={{ color: '#6c757d', textTransform: 'uppercase', letterSpacing: 1 }}>
+                ACTIVE EMPLOYEES
+              </Typography>
+            </Card>
+          </Grid>
+          <Grid item xs={12} md={4}>
+            <Card sx={{ p: 3, textAlign: 'center', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+              <Typography variant="h2" sx={{ color: '#17a2b8', fontWeight: 400, mb: 1 }}>
+                89%
+              </Typography>
+              <Typography variant="body2" sx={{ color: '#6c757d', textTransform: 'uppercase', letterSpacing: 1 }}>
+                ENROLLMENT RATE
+              </Typography>
+            </Card>
+          </Grid>
+          <Grid item xs={12} md={4}>
+            <Card sx={{ p: 3, textAlign: 'center', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+              <Typography variant="h2" sx={{ color: '#17a2b8', fontWeight: 400, mb: 1 }}>
+                3
+              </Typography>
+              <Typography variant="body2" sx={{ color: '#6c757d', textTransform: 'uppercase', letterSpacing: 1 }}>
+                PENDING ACTIONS
+              </Typography>
+            </Card>
+          </Grid>
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <DashboardCard
-            title="Enrolled"
-            value={73}
-            subtitle="84% completion rate"
-            icon={<CheckCircle />}
-            color="success"
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <DashboardCard
-            title="Pending"
-            value={14}
-            subtitle="Awaiting enrollment"
-            icon={<Schedule />}
-            color="warning"
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <DashboardCard
-            title="Available Plans"
-            value={12}
-            subtitle="Medical, Dental, Vision"
-            icon={<Assignment />}
-            color="secondary"
-          />
-        </Grid>
-      </Grid>
 
-      <Grid container spacing={3}>
-        <Grid item xs={12} md={8}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Enrollment Progress by Department
-              </Typography>
-              <Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                  <Typography variant="body2">Engineering (32 employees)</Typography>
-                  <Typography variant="body2">100% enrolled</Typography>
+        {/* Content Grid */}
+        <Grid container spacing={3}>
+          <Grid item xs={12} md={8}>
+            <Card sx={{ boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+              <CardContent>
+                <Typography variant="h6" sx={{ color: '#17a2b8', mb: 3 }}>
+                  Recent Employee Activity
+                </Typography>
+                <List>
+                  <ListItem sx={{ px: 0, py: 2 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+                      <Box>
+                        <Typography variant="subtitle2" sx={{ mb: 0.5 }}>Login</Typography>
+                        <Typography variant="body2" sx={{ color: '#6c757d' }}>employer@hris.demo - 0 minutes ago</Typography>
+                      </Box>
+                      <Chip label="login" size="small" sx={{ bgcolor: '#e9ecef', color: '#495057' }} />
+                    </Box>
+                  </ListItem>
+                  <Divider />
+                  <ListItem sx={{ px: 0, py: 2 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+                      <Box>
+                        <Typography variant="subtitle2" sx={{ mb: 0.5 }}>Logout</Typography>
+                        <Typography variant="body2" sx={{ color: '#6c757d' }}>broker@hris.demo - 0 minutes ago</Typography>
+                      </Box>
+                      <Chip label="logout" size="small" sx={{ bgcolor: '#e9ecef', color: '#495057' }} />
+                    </Box>
+                  </ListItem>
+                  <Divider />
+                  <ListItem sx={{ px: 0, py: 2 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+                      <Box>
+                        <Typography variant="subtitle2" sx={{ mb: 0.5 }}>Login</Typography>
+                        <Typography variant="body2" sx={{ color: '#6c757d' }}>broker@hris.demo - 5 minutes ago</Typography>
+                      </Box>
+                      <Chip label="login" size="small" sx={{ bgcolor: '#e9ecef', color: '#495057' }} />
+                    </Box>
+                  </ListItem>
+                  <Divider />
+                  <ListItem sx={{ px: 0, py: 2 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+                      <Box>
+                        <Typography variant="subtitle2" sx={{ mb: 0.5 }}>Invitation_Sent</Typography>
+                        <Typography variant="body2" sx={{ color: '#6c757d' }}>None - 7 minutes ago</Typography>
+                      </Box>
+                      <Chip label="invitation_sent" size="small" sx={{ bgcolor: '#e9ecef', color: '#495057' }} />
+                    </Box>
+                  </ListItem>
+                </List>
+              </CardContent>
+            </Card>
+          </Grid>
+          <Grid item xs={12} md={4}>
+            <Card sx={{ mb: 2, boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+              <CardContent>
+                <Typography variant="h6" sx={{ color: '#17a2b8', mb: 3 }}>
+                  Quick Actions
+                </Typography>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                  <Button 
+                    variant="outlined" 
+                    onClick={handleAddEmployee}
+                    sx={{ textTransform: 'none', justifyContent: 'flex-start' }} 
+                    startIcon={<span>👥</span>}
+                  >
+                    Add Employee
+                  </Button>
+                  <Button 
+                    variant="outlined" 
+                    onClick={handleImportEmployees}
+                    sx={{ textTransform: 'none', justifyContent: 'flex-start' }} 
+                    startIcon={<span>📊</span>}
+                  >
+                    Import Employees
+                  </Button>
+                  <Button 
+                    variant="outlined" 
+                    onClick={handleViewReports}
+                    sx={{ textTransform: 'none', justifyContent: 'flex-start' }} 
+                    startIcon={<span>📈</span>}
+                  >
+                    View Reports
+                  </Button>
                 </Box>
-                <LinearProgress variant="determinate" value={100} color="success" sx={{ mb: 2 }} />
-                
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                  <Typography variant="body2">Sales (25 employees)</Typography>
-                  <Typography variant="body2">88% enrolled</Typography>
-                </Box>
-                <LinearProgress variant="determinate" value={88} sx={{ mb: 2 }} />
-                
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                  <Typography variant="body2">Operations (30 employees)</Typography>
-                  <Typography variant="body2">70% enrolled</Typography>
-                </Box>
-                <LinearProgress variant="determinate" value={70} color="warning" />
-              </Box>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+            <Card sx={{ boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+              <CardContent>
+                <Typography variant="h6" sx={{ color: '#17a2b8', mb: 2 }}>
+                  Upcoming Renewals
+                </Typography>
+                <Typography variant="body2" sx={{ color: '#6c757d' }}>
+                  TechCorp Inc.
+                </Typography>
+              </CardContent>
+            </Card>
+          </Grid>
         </Grid>
-        <Grid item xs={12} md={4}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Quick Actions
-              </Typography>
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                <Button variant="contained" startIcon={<Add />}>
-                  Add Employee
-                </Button>
-                <Button variant="outlined" startIcon={<FileDownload />}>
-                  Download Census
-                </Button>
-                <Button variant="outlined" startIcon={<Assessment />}>
-                  Enrollment Report
-                </Button>
-                <Button variant="outlined" startIcon={<Notifications />}>
-                  Send Reminders
-                </Button>
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
+      </Box>
     </Box>
   );
 };
 
 // Employee Dashboard
 const EmployeeDashboard: React.FC = () => {
-  return (
-    <Box>
-      <Typography variant="h4" gutterBottom>
-        My Benefits
-      </Typography>
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user } = useAuth();
+  const [showWelcomeModal, setShowWelcomeModal] = useState(false);
+  const [censusStatus, setCensusStatus] = useState<'not_started' | 'in_progress' | 'submitted'>('not_started');
+  const [censusData, setCensusData] = useState(null);
+  const dueDate = '2024-12-31'; // This would come from the broker in a real app
+
+  // Check if this is the first login and if census has been completed
+  useEffect(() => {
+    if (user?.id) {
+      // Check if welcome modal has been shown this session
+      const welcomeShown = sessionStorage.getItem('welcomeModalShown');
       
-      <Alert severity="success" sx={{ mb: 3 }}>
-        <strong>Enrollment Complete!</strong> Your benefit selections have been submitted successfully.
-      </Alert>
+      // Check census status
+      const savedCensusData = localStorage.getItem(`census_${user.id}`);
+      if (savedCensusData) {
+        const parsedData = JSON.parse(savedCensusData);
+        setCensusStatus(parsedData.status);
+        setCensusData(parsedData);
+      }
 
-      <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} md={8}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
-                My Current Elections
-              </Typography>
-              <List>
-                <ListItem>
-                  <ListItemIcon><CheckCircle color="success" /></ListItemIcon>
-                  <ListItemText 
-                    primary="Aetna PPO Medical"
-                    secondary="Employee + Family • $245.50/month"
-                  />
-                  <Chip label="Active" color="success" size="small" />
-                </ListItem>
-                <Divider />
-                <ListItem>
-                  <ListItemIcon><CheckCircle color="success" /></ListItemIcon>
-                  <ListItemText 
-                    primary="Delta Dental PPO"
-                    secondary="Employee + Family • $52.75/month"
-                  />
-                  <Chip label="Active" color="success" size="small" />
-                </ListItem>
-                <Divider />
-                <ListItem>
-                  <ListItemIcon><CheckCircle color="success" /></ListItemIcon>
-                  <ListItemText 
-                    primary="Vision Service Plan"
-                    secondary="Employee + Family • $18.20/month"
-                  />
-                  <Chip label="Active" color="success" size="small" />
-                </ListItem>
-              </List>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} md={4}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Monthly Summary
-              </Typography>
-              <Box sx={{ mb: 2 }}>
-                <Typography variant="body2" color="text.secondary">
-                  Total Premium
-                </Typography>
-                <Typography variant="h4">
-                  $316.45
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  per month
-                </Typography>
-              </Box>
-              <Divider sx={{ my: 2 }} />
-              <Typography variant="body2" color="text.secondary">
-                Your employer contributes 80% of the premium cost
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
+      // Show welcome modal if first login and census not completed
+      if (!welcomeShown && censusStatus === 'not_started') {
+        setShowWelcomeModal(true);
+      }
+    }
+  }, [user?.id, censusStatus]);
 
-      <Card>
-        <CardContent>
-          <Typography variant="h6" gutterBottom>
-            Available Actions
-          </Typography>
-          <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-            <Button variant="outlined" startIcon={<FileDownload />}>
-              Download Summary
-            </Button>
-            <Button variant="outlined" startIcon={<People />}>
-              Update Dependents
-            </Button>
-            <Button variant="outlined" startIcon={<Settings />}>
-              Beneficiaries
-            </Button>
+  // Auto-open profile modal if navigated to /profile
+  useEffect(() => {
+    if (location.pathname === '/profile') {
+      // Navigate back to dashboard to clean up the URL
+      navigate('/dashboard', { replace: true });
+    }
+  }, [location.pathname, navigate]);
+
+  const handleCompleteCensus = () => {
+    navigate('/census');
+  };
+
+  const handleCloseWelcomeModal = () => {
+    setShowWelcomeModal(false);
+  };
+
+  const formatDueDate = (dateStr: string) => {
+    const date = new Date(dateStr);
+    const now = new Date();
+    const diffTime = date.getTime() - now.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    if (diffDays <= 0) {
+      return 'Overdue';
+    } else if (diffDays === 1) {
+      return '1 day remaining';
+    } else {
+      return `${diffDays} days remaining`;
+    }
+  };
+
+  const getCensusStatusColor = () => {
+    switch (censusStatus) {
+      case 'submitted':
+        return 'success';
+      case 'in_progress':
+        return 'warning';
+      default:
+        return 'error';
+    }
+  };
+
+  const getCensusStatusText = () => {
+    switch (censusStatus) {
+      case 'submitted':
+        return 'Submitted';
+      case 'in_progress':
+        return 'In Progress';
+      default:
+        return 'Not Started';
+    }
+  };
+
+  return (
+    <>
+      {/* Welcome Modal */}
+      {showWelcomeModal && (
+        <WelcomeModal
+          open={showWelcomeModal}
+          onClose={handleCloseWelcomeModal}
+          onCompleteCensus={handleCompleteCensus}
+          dueDate={dueDate}
+          censusStatus={censusStatus}
+        />
+      )}
+
+      <Box sx={{ bgcolor: '#f5f7fa', minHeight: '100vh', p: 0, m: -3 }}>
+        <Box sx={{ p: 3 }}>
+          {/* Header with Due Date Alert */}
+          <Box sx={{ mb: 3 }}>
+            <Typography variant="h4" sx={{ fontWeight: 400, color: '#2c3e50', mb: 0.5 }}>
+              Welcome back, {user?.firstName || 'Employee'}!
+            </Typography>
+            <Typography variant="body1" sx={{ color: '#7f8c8d', mb: 2 }}>
+              {censusStatus === 'submitted' 
+                ? 'Your census data has been submitted. You can update it anytime if needed.' 
+                : 'Please complete your census data to ensure accurate benefits enrollment.'
+              }
+            </Typography>
+            
+            {/* Due Date Alert */}
+            <Alert 
+              severity={censusStatus === 'submitted' ? 'success' : 'warning'} 
+              sx={{ mb: 2 }}
+              action={
+                censusStatus !== 'submitted' && (
+                  <Button 
+                    color="inherit" 
+                    size="small" 
+                    onClick={handleCompleteCensus}
+                    sx={{ fontWeight: 600 }}
+                  >
+                    Complete Now
+                  </Button>
+                )
+              }
+            >
+              <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                {censusStatus === 'submitted' ? 'Census Completed ✓' : `Census Due: ${formatDueDate(dueDate)}`}
+              </Typography>
+              <Typography variant="body2">
+                {censusStatus === 'submitted' 
+                  ? 'Thank you for completing your census information.'
+                  : 'Complete your personal information and dependent details.'
+                }
+              </Typography>
+            </Alert>
           </Box>
-        </CardContent>
-      </Card>
-    </Box>
+
+          {/* Stats Cards - Simplified */}
+          <Grid container spacing={3} sx={{ mb: 4 }}>
+            <Grid item xs={12} md={4}>
+              <Card 
+                sx={{ 
+                  p: 3, 
+                  textAlign: 'center', 
+                  boxShadow: '0 2px 4px rgba(0,0,0,0.1)', 
+                  cursor: 'pointer',
+                  '&:hover': { boxShadow: '0 4px 8px rgba(0,0,0,0.15)' }
+                }} 
+                onClick={handleCompleteCensus}
+              >
+                <Typography variant="h2" sx={{ color: getCensusStatusColor() === 'success' ? '#28a745' : '#e74c3c', fontWeight: 400, mb: 1 }}>
+                  {getCensusStatusText()}
+                </Typography>
+                <Typography variant="body2" sx={{ color: '#6c757d', textTransform: 'uppercase', letterSpacing: 1 }}>
+                  CENSUS STATUS
+                </Typography>
+              </Card>
+            </Grid>
+            <Grid item xs={12} md={4}>
+              <Card sx={{ p: 3, textAlign: 'center', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+                <Typography variant="h2" sx={{ color: '#17a2b8', fontWeight: 400, mb: 1 }}>
+                  {censusData ? (censusData as any).dependents?.length || 0 : 0}
+                </Typography>
+                <Typography variant="body2" sx={{ color: '#6c757d', textTransform: 'uppercase', letterSpacing: 1 }}>
+                  DEPENDENTS
+                </Typography>
+              </Card>
+            </Grid>
+            <Grid item xs={12} md={4}>
+              <Card sx={{ p: 3, textAlign: 'center', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+                <Typography variant="h2" sx={{ color: '#17a2b8', fontWeight: 400, mb: 1 }}>
+                  {censusData ? (censusData as any).emergencyContacts?.length || 0 : 0}
+                </Typography>
+                <Typography variant="body2" sx={{ color: '#6c757d', textTransform: 'uppercase', letterSpacing: 1 }}>
+                  EMERGENCY CONTACTS
+                </Typography>
+              </Card>
+            </Grid>
+          </Grid>
+
+          {/* Main Action Card */}
+          <Grid container spacing={3}>
+            <Grid item xs={12} md={8}>
+              <Card sx={{ boxShadow: '0 2px 4px rgba(0,0,0,0.1)', minHeight: 300 }}>
+                <CardContent sx={{ p: 4, textAlign: 'center' }}>
+                  <Assignment sx={{ fontSize: 64, color: 'primary.main', mb: 2 }} />
+                  <Typography variant="h5" gutterBottom sx={{ fontWeight: 600, color: 'primary.main' }}>
+                    {censusStatus === 'submitted' ? 'Census Completed' : 'Complete Your Census'}
+                  </Typography>
+                  <Typography variant="body1" color="text.secondary" sx={{ mb: 3, maxWidth: 400, mx: 'auto' }}>
+                    {censusStatus === 'submitted' 
+                      ? 'Your census information has been successfully submitted. You can review or update it anytime.'
+                      : 'Help us provide you with the best benefits experience by completing your personal and family information.'
+                    }
+                  </Typography>
+                  <Button
+                    variant="contained"
+                    size="large"
+                    onClick={handleCompleteCensus}
+                    sx={{ 
+                      bgcolor: 'primary.main',
+                      '&:hover': { bgcolor: 'primary.dark' },
+                      fontWeight: 600,
+                      px: 4,
+                      py: 1.5
+                    }}
+                  >
+                    {censusStatus === 'submitted' ? 'Review Census' : 'Start Census'}
+                  </Button>
+                  
+                  {censusStatus !== 'submitted' && (
+                    <Box sx={{ mt: 2 }}>
+                      <Typography variant="body2" color="text.secondary">
+                        Estimated time: 5-10 minutes
+                      </Typography>
+                    </Box>
+                  )}
+                </CardContent>
+              </Card>
+            </Grid>
+            
+            <Grid item xs={12} md={4}>
+              <Card sx={{ mb: 2, boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+                <CardContent>
+                  <Typography variant="h6" sx={{ color: '#17a2b8', mb: 3 }}>
+                    Quick Info
+                  </Typography>
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <Box>
+                      <Typography variant="subtitle2" sx={{ mb: 1, color: 'text.secondary' }}>Your Information</Typography>
+                      <Typography variant="body1" sx={{ fontWeight: 500 }}>
+                        {user?.firstName} {user?.lastName}
+                      </Typography>
+                      <Typography variant="body2" sx={{ color: '#6c757d' }}>
+                        {user?.email}
+                      </Typography>
+                    </Box>
+                    
+                    <Divider />
+                    
+                    <Box>
+                      <Typography variant="subtitle2" sx={{ mb: 1, color: 'text.secondary' }}>Census Due Date</Typography>
+                      <Typography variant="body1" sx={{ fontWeight: 500 }}>
+                        {new Date(dueDate).toLocaleDateString('en-US', {
+                          weekday: 'long',
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric'
+                        })}
+                      </Typography>
+                      <Chip 
+                        label={formatDueDate(dueDate)}
+                        size="small" 
+                        color={censusStatus === 'submitted' ? 'success' : 'warning'}
+                        sx={{ mt: 1 }}
+                      />
+                    </Box>
+
+                    {censusData && censusStatus === 'submitted' && (
+                      <>
+                        <Divider />
+                        <Box>
+                          <Typography variant="subtitle2" sx={{ mb: 1, color: 'text.secondary' }}>Last Updated</Typography>
+                          <Typography variant="body2">
+                            {new Date((censusData as any).lastUpdated).toLocaleDateString()}
+                          </Typography>
+                        </Box>
+                      </>
+                    )}
+                  </Box>
+                </CardContent>
+              </Card>
+            </Grid>
+          </Grid>
+        </Box>
+      </Box>
+    </>
   );
 };
 
@@ -567,7 +1023,7 @@ export const RoleBasedDashboard: React.FC = () => {
   }
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box sx={{ p: 0 }}>
       {userRole === SystemRole.SUPER_ADMIN && (
         <SuperAdminDashboard />
       )}

@@ -287,8 +287,10 @@ export const RBACProvider: React.FC<RBACProviderProps> = ({ children }) => {
       // Recursively filter children
       if (item.children) {
         item.children = filterMenuItems(item.children);
-        // Hide parent if no children are accessible
-        return item.children.length > 0;
+        // Keep parent if it has its own requirements satisfied OR if any children remain
+        // If parent has no requirements and no children remain, hide it
+        const hasOwnRequirements = item.requiredRole || item.requiredRoles || item.requiredPermission;
+        return hasOwnRequirements || item.children.length > 0;
       }
       
       return true;

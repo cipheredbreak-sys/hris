@@ -41,25 +41,24 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const checkAuth = async () => {
       try {
         const token = localStorage.getItem('token');
-        if (token) {
-          // For demo purposes, skip backend validation if it fails
-          // In production, you'd validate with the backend
-          console.log('Found token in localStorage, assuming valid for demo');
-          
-          // For demo purposes, create a mock user when token exists
-          // In production, you'd fetch user data from the backend
-          const mockUser = {
-            id: '1',
-            email: 'demo@example.com',
-            firstName: 'Demo',
-            lastName: 'User',
-            role: 'broker_admin' // Use proper RBAC role
-          };
-          setUser(mockUser);
+        const storedUser = localStorage.getItem('user');
+        
+        if (token && storedUser) {
+          // Restore user from localStorage
+          try {
+            const userData = JSON.parse(storedUser);
+            setUser(userData);
+            console.log('Restored user from localStorage:', userData);
+          } catch (parseError) {
+            console.error('Failed to parse stored user data:', parseError);
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+          }
         }
       } catch (error) {
         console.error('Auth check failed:', error);
         localStorage.removeItem('token');
+        localStorage.removeItem('user');
       } finally {
         setLoading(false);
       }
@@ -70,56 +69,63 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const login = async (email: string, password: string): Promise<boolean> => {
     try {
-      // Demo login - accept demo credentials for different personas
+      // Test users with realistic personas and account details
       const testUsers = {
-        'superadmin@hris.com': {
+        'sarah.chen@ukgbenefits.com': {
           id: '1',
-          email: 'superadmin@hris.com',
+          email: 'sarah.chen@ukgbenefits.com',
           firstName: 'Sarah',
-          lastName: 'Administrator',
+          lastName: 'Chen',
           role: 'super_admin'
         },
-        'broker.admin@brokerage.com': {
+        'michael.rodriguez@prudentialbrokers.com': {
           id: '2',
-          email: 'broker.admin@brokerage.com',
-          firstName: 'Mike',
-          lastName: 'Broker',
+          email: 'michael.rodriguez@prudentialbrokers.com',
+          firstName: 'Michael',
+          lastName: 'Rodriguez',
           role: 'broker_admin'
         },
-        'broker.user@brokerage.com': {
+        'jennifer.kim@prudentialbrokers.com': {
           id: '3',
-          email: 'broker.user@brokerage.com',
-          firstName: 'Lisa',
-          lastName: 'Sales',
+          email: 'jennifer.kim@prudentialbrokers.com',
+          firstName: 'Jennifer',
+          lastName: 'Kim',
           role: 'broker_user'
         },
-        'employer.admin@company.com': {
+        'david.thompson@techstartup.io': {
           id: '4',
-          email: 'employer.admin@company.com',
-          firstName: 'John',
-          lastName: 'Manager',
+          email: 'david.thompson@techstartup.io',
+          firstName: 'David',
+          lastName: 'Thompson',
           role: 'employer_admin'
         },
-        'hr@company.com': {
+        'lisa.martinez@techstartup.io': {
           id: '5',
-          email: 'hr@company.com',
-          firstName: 'Emma',
-          lastName: 'HRDirector',
+          email: 'lisa.martinez@techstartup.io',
+          firstName: 'Lisa',
+          lastName: 'Martinez',
           role: 'employer_hr'
         },
-        'employee@company.com': {
+        'alex.johnson@techstartup.io': {
           id: '6',
-          email: 'employee@company.com',
-          firstName: 'David',
-          lastName: 'Employee',
+          email: 'alex.johnson@techstartup.io',
+          firstName: 'Alex',
+          lastName: 'Johnson',
           role: 'employee'
         },
-        'demo@example.com': {
+        'emma.davis@techstartup.io': {
           id: '7',
-          email: 'demo@example.com',
-          firstName: 'Demo',
-          lastName: 'User',
-          role: 'broker_admin'
+          email: 'emma.davis@techstartup.io',
+          firstName: 'Emma',
+          lastName: 'Davis',
+          role: 'employee'
+        },
+        'mike.wilson@techstartup.io': {
+          id: '8',
+          email: 'mike.wilson@techstartup.io',
+          firstName: 'Mike',
+          lastName: 'Wilson',
+          role: 'employee'
         }
       };
 
@@ -129,7 +135,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         const mockUser = testUsers[email as keyof typeof testUsers];
         
         localStorage.setItem('token', mockToken);
+        localStorage.setItem('user', JSON.stringify(mockUser));
         setUser(mockUser);
+        console.log('Login successful for user:', mockUser);
         return true;
       }
 
@@ -224,6 +232,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const logout = () => {
     localStorage.removeItem('token');
+    localStorage.removeItem('user');
     setUser(null);
   };
 
