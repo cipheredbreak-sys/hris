@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
 import { SystemRole, PermissionResource, PermissionAction, User, Permission } from '../types/rbac';
 import { useAuth } from './AuthContext';
 
@@ -100,15 +100,15 @@ const ROLE_PERMISSIONS: Record<string, { resource: string; action: string }[]> =
     { resource: PermissionResource.ENROLLMENTS, action: PermissionAction.READ },
     { resource: PermissionResource.USERS, action: PermissionAction.CREATE },
     { resource: PermissionResource.USERS, action: PermissionAction.UPDATE },
-    { resource: PermissionResource.REPORTS, action: PermissionAction.VIEW_OWN },
-    { resource: PermissionResource.SETTINGS, action: PermissionAction.UPDATE }
+    { resource: PermissionResource.REPORTS, action: PermissionAction.READ },
+    { resource: PermissionResource.SETTINGS, action: PermissionAction.READ }
   ],
   [SystemRole.EMPLOYER_HR]: [
     { resource: PermissionResource.EMPLOYEES, action: PermissionAction.READ },
     { resource: PermissionResource.EMPLOYEES, action: PermissionAction.UPDATE },
     { resource: PermissionResource.PLANS, action: PermissionAction.READ },
     { resource: PermissionResource.ENROLLMENTS, action: PermissionAction.READ },
-    { resource: PermissionResource.REPORTS, action: PermissionAction.VIEW_OWN }
+    { resource: PermissionResource.REPORTS, action: PermissionAction.READ }
   ],
   [SystemRole.EMPLOYEE]: [
     { resource: PermissionResource.EMPLOYEES, action: PermissionAction.VIEW_OWN },
@@ -125,7 +125,7 @@ export const RBACProvider: React.FC<RBACProviderProps> = ({ children }) => {
   const [error, setError] = useState<string | null>(null);
   
   // Convert AuthContext user to RBAC User format
-  const user: User | null = authUser ? {
+  const user: User | null = useMemo(() => authUser ? {
     uid: authUser.id,
     email: authUser.email,
     displayName: `${authUser.firstName} ${authUser.lastName}`,
@@ -135,20 +135,11 @@ export const RBACProvider: React.FC<RBACProviderProps> = ({ children }) => {
     isActive: true,
     createdAt: new Date(),
     updatedAt: new Date(),
-  } : null;
+  } : null, [authUser]);
 
   const userRole = user?.roles?.[0] as SystemRole || null;
 
-  // Load permissions when user changes
-  useEffect(() => {
-    if (user && userRole) {
-      loadUserPermissions();
-    } else {
-      setPermissions([]);
-    }
-  }, [user, userRole]);
-
-  const loadUserPermissions = async () => {
+  const loadUserPermissions = useCallback(async () => {
     if (!user || !userRole) return;
     
     setLoading(true);
@@ -173,7 +164,16 @@ export const RBACProvider: React.FC<RBACProviderProps> = ({ children }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user, userRole]);
+
+  // Load permissions when user changes
+  useEffect(() => {
+    if (user && userRole) {
+      loadUserPermissions();
+    } else {
+      setPermissions([]);
+    }
+  }, [user, userRole, loadUserPermissions]);
 
   const hasPermission = (resource: PermissionResource | string, action: PermissionAction | string): boolean => {
     if (!user || !userRole) return false;

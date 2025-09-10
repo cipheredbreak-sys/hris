@@ -87,7 +87,7 @@ export const EmployeeCensus: React.FC = () => {
       hireDate: emp.hireDate,
       employmentStatus: emp.employmentStatus,
       employmentType: emp.employmentType,
-      salary: emp.salary,
+      salary: emp.salary || 0,
       location: emp.location,
       dependentCount: emp.dependents.length,
       benefitElectionCount: emp.benefitElections?.length || 0,

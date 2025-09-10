@@ -230,8 +230,15 @@ const NAVIGATION_ITEMS: NavigationItem[] = [
 
   // Employee Self-Service Section - Simplified per PRD
   {
+    id: 'my-profile',
+    label: 'My Profile',
+    icon: <AccountCircle />,
+    path: '/profile',
+    requiredRole: SystemRole.EMPLOYEE
+  },
+  {
     id: 'my-census',
-    label: 'Complete Census',
+    label: 'Census',
     icon: <Person />,
     path: '/census',
     requiredRole: SystemRole.EMPLOYEE
@@ -342,8 +349,8 @@ export const RoleBasedNavigation: React.FC<RoleBasedNavigationProps> = ({ open, 
             onClick={() => hasChildren ? handleExpandClick(item.id) : handleItemClick(item.path)}
             sx={{
               minHeight: 48,
-              px: 2.5,
-              pl: depth * 2 + 2.5,
+              px: 1.5,
+              pl: depth * 1 + 1.5,
               backgroundColor: isActive ? 'action.selected' : 'transparent',
               '&:hover': {
                 backgroundColor: 'action.hover',
@@ -353,7 +360,7 @@ export const RoleBasedNavigation: React.FC<RoleBasedNavigationProps> = ({ open, 
             <ListItemIcon
               sx={{
                 minWidth: 0,
-                mr: 3,
+                mr: 2,
                 justifyContent: 'center',
                 color: isActive ? 'primary.main' : 'text.secondary',
               }}
@@ -480,7 +487,7 @@ export const RoleBasedNavigation: React.FC<RoleBasedNavigationProps> = ({ open, 
         }}
       >
         <Box sx={{ overflow: 'auto', height: '100%' }}>
-          <List sx={{ pt: 1 }}>
+          <List sx={{ pt: 0, p: 0 }}>
             {filteredNavItems.map(item => renderNavigationItem(item))}
           </List>
         </Box>

@@ -40,7 +40,6 @@ interface PersonalInfo {
   phone: string;
   dateOfBirth: string;
   gender: string;
-  ssn: string;
   address: {
     street: string;
     city: string;
@@ -56,7 +55,6 @@ interface Dependent {
   dateOfBirth: string;
   gender: string;
   relationship: string;
-  ssn: string;
 }
 
 interface EmergencyContact {
@@ -126,7 +124,6 @@ export const EmployeeCensusForm: React.FC<EmployeeCensusFormProps> = ({
       phone: '',
       dateOfBirth: '',
       gender: '',
-      ssn: '',
       address: {
         street: '',
         city: '',
@@ -201,8 +198,7 @@ export const EmployeeCensusForm: React.FC<EmployeeCensusFormProps> = ({
       lastName: '',
       dateOfBirth: '',
       gender: '',
-      relationship: '',
-      ssn: ''
+      relationship: ''
     };
     setFormData(prev => ({
       ...prev,
@@ -368,16 +364,6 @@ export const EmployeeCensusForm: React.FC<EmployeeCensusFormProps> = ({
               </Select>
             </FormControl>
           </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              label="Social Security Number"
-              required
-              placeholder="XXX-XX-XXXX"
-              value={formData.personalInfo.ssn}
-              onChange={(e) => handlePersonalInfoChange('ssn', e.target.value)}
-            />
-          </Grid>
           <Grid item xs={12}>
             <Divider sx={{ my: 2 }} />
             <Typography variant="subtitle1" gutterBottom>Address</Typography>
@@ -534,16 +520,6 @@ export const EmployeeCensusForm: React.FC<EmployeeCensusFormProps> = ({
                           ))}
                         </Select>
                       </FormControl>
-                    </Grid>
-                    <Grid item xs={12} sm={6}>
-                      <TextField
-                        fullWidth
-                        label="Social Security Number"
-                        required
-                        placeholder="XXX-XX-XXXX"
-                        value={dependent.ssn}
-                        onChange={(e) => updateDependent(dependent.id, 'ssn', e.target.value)}
-                      />
                     </Grid>
                   </Grid>
                 </Paper>

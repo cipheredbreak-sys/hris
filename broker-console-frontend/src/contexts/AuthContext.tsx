@@ -126,6 +126,28 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           firstName: 'Mike',
           lastName: 'Wilson',
           role: 'employee'
+        },
+        // Additional Employer Accounts for Testing
+        'robert.garcia@greentechsolutions.com': {
+          id: '9',
+          email: 'robert.garcia@greentechsolutions.com',
+          firstName: 'Robert',
+          lastName: 'Garcia',
+          role: 'employer_admin'
+        },
+        'maria.rodriguez@healthcareplus.org': {
+          id: '10',
+          email: 'maria.rodriguez@healthcareplus.org',
+          firstName: 'Maria',
+          lastName: 'Rodriguez',
+          role: 'employer_admin'
+        },
+        'james.williams@innovativellc.com': {
+          id: '11',
+          email: 'james.williams@innovativellc.com',
+          firstName: 'James',
+          lastName: 'Williams',
+          role: 'employer_hr'
         }
       };
 
